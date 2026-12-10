@@ -36,19 +36,49 @@ if (sl) {
 
 /* helper: send form data to your Gmail through FormSubmit (free, no server needed) */
 async function sendMail(data) {
+  if (location.protocol === 'file:') {
+    throw new Error('FormSubmit does not work when opening HTML files directly (file://). Please run via Live Server or a live website URL.');
+  }
+
   const r = await fetch('https://formsubmit.co/ajax/' + CLINIC.email, {
-    method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(data)});
-  if (!r.ok) throw new Error('send failed');
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
+
+  const res = await r.json().catch(() => ({}));
+
+  if (!r.ok || res.success === "false" || res.success === false) {
+    throw new Error(res.message || 'FormSubmit rejected the request.');
+  }
 }
 
 /* contact form */
 const cf = document.getElementById('contactForm');
 if (cf) cf.onsubmit = async e => {
   e.preventDefault();
+  const btn = cf.querySelector('button');
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
   const d = Object.fromEntries(new FormData(cf));
-  d._subject = 'New message from ' + d.name; d._replyto = d.email; // you can reply straight to the patient
-  try { await sendMail(d); cf.style.display = 'none'; document.getElementById('cok').style.display = 'block'; }
-  catch { alert('Could not send. Please try again or call us.'); }
+  d._subject = 'New message from ' + d.name;
+  d._replyto = d.email; // you can reply straight to the patient
+
+  try {
+    await sendMail(d);
+    cf.style.display = 'none';
+    document.getElementById('cok').style.display = 'block';
+  } catch (err) {
+    console.error('Contact form error:', err);
+    alert('Could not send: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
 };
 
 /* appointment page */
@@ -72,6 +102,10 @@ if (af) {
   af.onsubmit = async e => {
     e.preventDefault();
     if (!af.slot.value) return alert('Please choose a time slot.');
+    const btn = af.querySelector('button.solid') || af.querySelector('button[type="submit"]');
+    const origText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Booking...'; }
+
     const d = Object.fromEntries(new FormData(af));
     d._subject = 'New appointment: ' + d.name;
     if (d.email) { d._cc = d.email; d._autoresponse = `Hello ${d.name}, your appointment request for ${d.date} at ${d.slot} is received. Address: ${CLINIC.address}`; }
@@ -82,7 +116,11 @@ if (af) {
       document.getElementById('summary').textContent = `${d.name} — ${d.service}, ${d.date} at ${d.slot} (${d.mode}). ${CLINIC.address}`;
       /* Also lets the patient confirm on WhatsApp */
       document.getElementById('waConfirm').href = 'https://wa.me/' + CLINIC.whatsapp + '?text=' + encodeURIComponent(`Hello, I booked an appointment.\nName: ${d.name}\nService: ${d.service}\nDate: ${d.date}\nTime: ${d.slot}`);
-    } catch { alert('Could not submit. Please call or use WhatsApp.'); }
+    } catch (err) {
+      console.error('Appointment form error:', err);
+      alert('Could not submit: ' + err.message);
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
+    }
   };
 }
 
