@@ -40,19 +40,36 @@ async function sendMail(data) {
     throw new Error('FormSubmit does not work when opening HTML files directly (file://). Please run via Live Server or a live website URL.');
   }
 
-  const r = await fetch('https://formsubmit.co/ajax/' + CLINIC.email, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(data)
-  });
+  // Disable CAPTCHA so background AJAX requests aren't blocked
+  data._captcha = "false";
 
-  const res = await r.json().catch(() => ({}));
+  // Timeout after 15 seconds so button never hangs forever
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-  if (!r.ok || res.success === "false" || res.success === false) {
-    throw new Error(res.message || 'FormSubmit rejected the request.');
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/' + CLINIC.email, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(data),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+    const res = await r.json().catch(() => ({}));
+
+    if (!r.ok || res.success === "false" || res.success === false) {
+      throw new Error(res.message || 'FormSubmit rejected the request.');
+    }
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === 'AbortError') {
+      throw new Error('Request timed out. Please try again or book via WhatsApp.');
+    }
+    throw err;
   }
 }
 
@@ -67,7 +84,7 @@ if (cf) cf.onsubmit = async e => {
 
   const d = Object.fromEntries(new FormData(cf));
   d._subject = 'New message from ' + d.name;
-  d._replyto = d.email; // you can reply straight to the patient
+  if (d.email) d._replyto = d.email; // you can reply straight to the patient
 
   try {
     await sendMail(d);
@@ -108,7 +125,10 @@ if (af) {
 
     const d = Object.fromEntries(new FormData(af));
     d._subject = 'New appointment: ' + d.name;
-    if (d.email) { d._cc = d.email; d._autoresponse = `Hello ${d.name}, your appointment request for ${d.date} at ${d.slot} is received. Address: ${CLINIC.address}`; }
+    if (d.email) { 
+      d._cc = d.email; 
+      d._autoresponse = `Hello ${d.name}, your appointment request for ${d.date} at ${d.slot} is received. Address: ${CLINIC.address}`; 
+    }
     try {
       await sendMail(d);
       af.style.display = 'none';
