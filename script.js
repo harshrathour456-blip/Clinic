@@ -1,6 +1,6 @@
 const CLINIC = {
   email: "harshrathour456@gmail.com",
-  web3formsKey: "5606c0d8-bc1f-4d16-ba7c-b18665e19962", 
+  web3formsKey: "5606c0d8-bc1f-4d16-ba7c-b18665e19962", // <-- paste your key from Gmail here
   whatsapp: "919805088144",
   address: "Dr. Rattan's Clinic, Your Street, Your City",
   slots: {
