@@ -17,7 +17,7 @@ const burger = document.getElementById('burger');
 if (burger) burger.onclick = () => document.getElementById('menu').classList.toggle('open');
 
 /* scroll reveal animation */
-const io = new IntersectionObserver(e => e.forEach(x => x.isIntersecting && x.target.classList.add('show')), {threshold:.15});
+const io = new IntersectionObserver(e => e.forEach(x => x.isIntersecting && x.target.classList.add('show')), {threshold:0.01});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 /* draggable / cursor-moving service cards */
