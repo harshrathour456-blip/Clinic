@@ -3,7 +3,6 @@ const CLINIC = {
   web3formsKey: "5606c0d8-bc1f-4d16-ba7c-b18665e19962", // <-- your Web3Forms key
   whatsapp: "919805088144",
   address: "Dr. Rattan's Clinic, Your Street, Your City",
-  /* TIME SLOTS: edit the lists below. Format "HH:MM". Add/remove freely. */
   slots: {
     Morning:   ["09:00","09:30","10:00","10:30","11:00","11:30"],
     Afternoon: ["12:00","12:30","14:00","14:30","15:00","15:30"],
@@ -11,52 +10,27 @@ const CLINIC = {
   },
   closedDays: [0] // 0 = Sunday. Days with no appointments. e.g. [0,6] closes Sat & Sun
 };
-
-const SERVICES = [
-  "Seasonal fever, cough & cold",
-  "Digestive issues",
-  "Chronic Management",
-  "Acute Care",
-  "Family Wellness",
-  "General Checkup"
-];
+const SERVICES = ["Seasonal fever, cough & cold","Digestive issues","Chronic Management","Acute Care","Family Wellness","General Checkup"];
 
 /* mobile menu */
 const burger = document.getElementById('burger');
 if (burger) burger.onclick = () => document.getElementById('menu').classList.toggle('open');
 
-/* scroll reveal animation (fixes empty/hidden sections) */
-const io = new IntersectionObserver(
-  e => e.forEach(x => x.isIntersecting && x.target.classList.add('show')),
-  { threshold: 0.15 }
-);
+/* scroll reveal animation */
+const io = new IntersectionObserver(e => e.forEach(x => x.isIntersecting && x.target.classList.add('show')), {threshold:.15});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 /* draggable / cursor-moving service cards */
 const sl = document.getElementById('slider');
 if (sl) {
   let down = false, sx = 0, sl0 = 0, moved = 0;
-  sl.addEventListener('pointerdown', e => {
-    down = true;
-    moved = 0;
-    sx = e.pageX;
-    sl0 = sl.scrollLeft;
-    sl.style.cursor = 'grabbing';
-  });
-  addEventListener('pointerup', () => {
-    down = false;
-    sl.style.cursor = 'grab';
-  });
+  sl.addEventListener('pointerdown', e => { down = true; moved = 0; sx = e.pageX; sl0 = sl.scrollLeft; sl.style.cursor = 'grabbing'; });
+  addEventListener('pointerup', () => { down = false; sl.style.cursor = 'grab'; });
   sl.addEventListener('pointermove', e => {
-    if (down) {
-      moved = Math.abs(e.pageX - sx);
-      sl.scrollLeft = sl0 - (e.pageX - sx);
-    } else if (e.pointerType === 'mouse') {
+    if (down) { moved = Math.abs(e.pageX - sx); sl.scrollLeft = sl0 - (e.pageX - sx); }
+    else if (e.pointerType === 'mouse') {
       const r = sl.getBoundingClientRect();
-      sl.scrollTo({
-        left: ((e.clientX - r.left) / r.width) * (sl.scrollWidth - sl.clientWidth),
-        behavior: 'smooth'
-      });
+      sl.scrollTo({left: (e.clientX - r.left) / r.width * (sl.scrollWidth - sl.clientWidth), behavior:'smooth'});
     }
   });
   sl.addEventListener('click', e => { if (moved > 6) e.preventDefault(); }, true);
@@ -133,29 +107,13 @@ if (af) {
   af.service.innerHTML = SERVICES.map(s => `<option>${s}</option>`).join('');
   dateIn.onchange = () => {
     slotsEl.innerHTML = '';
-    if (CLINIC.closedDays.includes(new Date(dateIn.value + 'T00:00').getDay())) {
-      slotsEl.textContent = 'Clinic closed on this day. Please pick another date.';
-      return;
-    }
+    if (CLINIC.closedDays.includes(new Date(dateIn.value + 'T00:00').getDay())) { slotsEl.textContent = 'Clinic closed on this day. Please pick another date.'; return; }
     Object.entries(CLINIC.slots).forEach(([grp, list]) => {
-      const h = document.createElement('p');
-      h.innerHTML = '<b>' + grp + '</b>';
-      h.style.margin = '10px 0 6px';
-      slotsEl.append(h);
-      const w = document.createElement('div');
-      w.className = 'slots';
-      list.forEach(t => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'slot';
-        b.textContent = t;
-        b.onclick = () => {
-          document.querySelectorAll('.slot').forEach(x => x.classList.remove('on'));
-          b.classList.add('on');
-          af.slot.value = t;
-        };
-        w.append(b);
-      });
+      const h = document.createElement('p'); h.innerHTML = '<b>' + grp + '</b>'; h.style.margin = '10px 0 6px'; slotsEl.append(h);
+      const w = document.createElement('div'); w.className = 'slots';
+      list.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.textContent = t;
+        b.onclick = () => { document.querySelectorAll('.slot').forEach(x => x.classList.remove('on')); b.classList.add('on'); af.slot.value = t; };
+        w.append(b); });
       slotsEl.append(w);
     });
   };
@@ -164,10 +122,7 @@ if (af) {
     if (!af.slot.value) return alert('Please choose a time slot.');
     const btn = af.querySelector('button.solid') || af.querySelector('button[type="submit"]');
     const origText = btn ? btn.textContent : '';
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Booking...';
-    }
+    if (btn) { btn.disabled = true; btn.textContent = 'Booking...'; }
 
     const d = Object.fromEntries(new FormData(af));
     d.subject = 'New appointment: ' + d.name;
@@ -182,10 +137,7 @@ if (af) {
     } catch (err) {
       console.error('Appointment form error:', err);
       alert('Could not submit: ' + err.message);
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = origText;
-      }
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
     }
   };
 }
@@ -206,7 +158,6 @@ const m = document.getElementById('waModal');
 waBtn.onclick = () => m.style.display = 'grid';
 waX.onclick = () => m.style.display = 'none';
 waForm.onsubmit = e => {
-  e.preventDefault();
-  const f = waForm;
+  e.preventDefault(); const f = waForm;
   open('https://wa.me/' + CLINIC.whatsapp + '?text=' + encodeURIComponent(`Appointment request\nName: ${f.n.value}\nGender: ${f.g.value}\nService: ${f.s.value}\nDate: ${f.d.value}\nTime: ${f.t.value}`), '_blank');
 };
