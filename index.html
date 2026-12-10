@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head><meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Dr. Rattan's Clinic</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+<body>
+<nav>
+    <a class="logo" href="index.html">⚕ Dr. Rattan's Clinic</a>
+    <button id="burger" aria-label="Menu">☰</button>
+    <ul id="menu">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="appointment.html">Appointment</a></li>
+    </ul>
+</nav>
+<!-- HERO: to add a background picture, put it at images/hero.jpg (or change the url() in style.css under .hero) -->
+<header class="hero">
+    <div>
+        <h1>Dr. Rattan's Clinic</h1>
+<!-- EDIT: replace this intro paragraph with your own text -->
+        <p>Caring for you and your family with experience, compassion and modern treatment. Walk in with a worry, walk out with a plan.</p>
+        <a class="btn" href="appointment.html">Book Appointment</a>
+    </div>
+</header>
+<section>
+    <h2 class="title">Our Services</h2>
+<!-- Drag the cards, swipe, or move the cursor over them to slide. Click a card to jump to its details below. -->
+<div class="slider" id="slider">
+<a class="card" href="#s1">
+    <div class="ic">🩺</div>
+    <h3>Chronic Management</h3><!-- EDIT card text -->
+    <p>Long-term care plans for diabetes, blood pressure, thyroid and other ongoing conditions.</p>
+</a>
+<a class="card" href="#s2">
+    <div class="ic">🚑</div>
+    <h3>Acute Care</h3><!-- EDIT card text -->
+    <p>Quick treatment for sudden illnesses such as fevers, infections, coughs and stomach upsets.</p>
+</a>
+<a class="card" href="#s3">
+    <div class="ic">👨‍👩‍👧</div>
+    <h3>Family Wellness</h3><!-- EDIT card text -->
+    <p>Preventive check-ups, vaccinations and health guidance for every age in your family.</p>
+</a>
+</div></section>
+<section>
+<!-- Each block below: edit the heading + paragraph. IMAGES: replace the <div class="ph"> line with <img src="images/your-photo.jpg" alt="..."> -->
+<div class="row reveal" id="s1">
+    <div>
+    <h3>Chronic Management</h3>
+    <p>Structured, preventive guidance for diabetes, hypertension, and thyroid disorders to support your long-term wellness.</p>
+    </div>
+     <img src="images/chronic-management.jpg" alt=""></div>
+<div class="row rev reveal" id="s2">
+    <div>
+    <h3>Acute Care</h3>
+    <p>Prompt diagnosis and treatment for seasonal fevers, coughs, colds, digestive issues, and unexpected infections.</p>
+    </div>
+    <img src="images/acute-care.jpg" alt=""></div>
+<div class="row reveal" id="s3"><div>
+    <h3>Family Wellness</h3>
+    <p>Routine health check-ups, physical examinations, and preventive healthcare advice tailored for patients of all ages.</p>
+    </div>
+    <img src="images/family-wellness.jpg" alt=""></div>
+</section>
+<footer><b>Your Health, Our Priority</b><!-- EDIT: footer tagline --><small>© 2026 Dr. Rattan's Clinic. All rights reserved.</small></footer><script src="script.js"></script></body></html>

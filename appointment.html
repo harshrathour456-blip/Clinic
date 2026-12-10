@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Appointment - Dr. Rattan's Clinic</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a class="logo" href="index.html">⚕ Dr. Rattan's Clinic</a>
+    <button id="burger" aria-label="Menu">☰</button>
+    <ul id="menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="appointment.html" class="active">Appointment</a></li>
+    </ul>
+</nav>
+<main class="page">
+    <h1>Book an Appointment</h1>
+    <div class="layout">
+        <div class="box reveal">
+            <form id="apptForm">
+                <label>Full Name *</label>
+                <input name="name" required>
+<div class="g2">
+    <div>
+    <label>Phone *</label>
+    <input type="tel" name="phone" required pattern="[0-9+ ]{10,15}">
+    </div>
+    <div>
+        <label>Email (optional)</label>
+        <input type="email" name="email">
+    </div>
+</div>
+<div class="g2">
+    <div>
+        <label>Age *</label>
+        <input type="number" name="age" min="0" max="120" required>
+    </div>
+    <div>
+        <label>Gender *</label>
+        <select name="gender">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+    </div>
+</div>
+<div class="g2">
+    <div>
+        <label>Visit type</label>
+        <select name="type">
+            <option>New Patient</option>
+            <option>Follow-up Visit</option>
+        </select>
+    </div>
+    <div>
+        <label>Mode</label>
+        <select name="mode">
+            <option>In-clinic Visit</option>
+            <option>Online / Video</option>
+        </select>
+    </div>
+</div>
+<label>Service</label>
+<select name="service"></select>
+<label>Date *</label>
+<input type="date" name="date" required>
+<label>Time slot *</label>
+<div id="slots">
+    <small>Choose a date to see slots</small>
+</div>
+<input type="hidden" name="slot">
+<label>Reason for visit (optional)</label>
+<textarea name="reason" rows="3"></textarea>
+<button class="btn solid">Book Appointment</button>
+<p style="font-size:.85rem;color:var(--muted);margin-top:12px">To reschedule or cancel, call us at least 2 hours before your slot.</p>
+</form>
+<div class="ok" id="aok">
+    <div class="tick">✅</div>
+    <h3>Request received!</h3>
+    <p id="summary"></p>
+    <p>We will confirm shortly. A confirmation goes to your email if you provided one.</p>
+    <a class="btn solid" id="waConfirm" target="_blank">Confirm on WhatsApp</a>
+</div>
+</div>
+<div class="box"><h3>Clinic Hours</h3>
+<p>Mon–Sat: 9:00 AM – 7:00 PM<br>Sunday: Closed</p><br>
+<p>Your Street, Your City</p>
+ <p>
+    <a href="https://maps.app.goo.gl/wxWLnGtS88D7pECt5" target="_blank" style="color:var(--accent);font-weight:600">📍 Open in Google Maps</a>
+ </p>
+</div>
+<div class="box">
+    <h3>Direct Contact</h3>
+    <p><a href="tel:+919999999999" style="font-weight:600">📞 +91 99999 99999</a></p>
+    <p><a href="https://wa.me/919805088144" target="_blank" style="color:#1da851;font-weight:600">💬 Chat on WhatsApp</a></p></div>
+<div class="box warn">
+    <h3>Emergency</h3><p>For emergencies, call us directly or go to the nearest hospital. Do not use this form.</p></div>
+</aside>
+</div>
+</main>
+<footer><b>Your Health, Our Priority</b>
+    <small>© 2026 Dr. Rattan's Clinic. All rights reserved.</small>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
