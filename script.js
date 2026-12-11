@@ -43,7 +43,11 @@ async function sendMail(data) {
   }
 
   data.access_key = CLINIC.web3formsKey;
-  data.from_name = "Dr. Rattan's Clinic";
+  data.from_name = "Dr. Rattan's Clinic Website";
+  data.botcheck = false; // signals legitimate submission to Web3Forms
+
+  // Remove replyto if present so Gmail doesn't flag @gmail.com Reply-To headers as DMARC spoofing
+  delete data.replyto;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
@@ -84,8 +88,7 @@ if (cf) cf.onsubmit = async e => {
   btn.textContent = 'Sending...';
 
   const d = Object.fromEntries(new FormData(cf));
-  d.subject = 'New message from ' + d.name;
-  if (d.email) d.replyto = d.email;
+  d.subject = '[Dr. Rattan Clinic] New Contact Inquiry';
 
   try {
     await sendMail(d);
@@ -107,13 +110,29 @@ if (af) {
   af.service.innerHTML = SERVICES.map(s => `<option>${s}</option>`).join('');
   dateIn.onchange = () => {
     slotsEl.innerHTML = '';
-    if (CLINIC.closedDays.includes(new Date(dateIn.value + 'T00:00').getDay())) { slotsEl.textContent = 'Clinic closed on this day. Please pick another date.'; return; }
+    if (CLINIC.closedDays.includes(new Date(dateIn.value + 'T00:00').getDay())) {
+      slotsEl.textContent = 'Clinic closed on this day. Please pick another date.';
+      return;
+    }
     Object.entries(CLINIC.slots).forEach(([grp, list]) => {
-      const h = document.createElement('p'); h.innerHTML = '<b>' + grp + '</b>'; h.style.margin = '10px 0 6px'; slotsEl.append(h);
-      const w = document.createElement('div'); w.className = 'slots';
-      list.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.textContent = t;
-        b.onclick = () => { document.querySelectorAll('.slot').forEach(x => x.classList.remove('on')); b.classList.add('on'); af.slot.value = t; };
-        w.append(b); });
+      const h = document.createElement('p');
+      h.innerHTML = '<b>' + grp + '</b>';
+      h.style.margin = '10px 0 6px';
+      slotsEl.append(h);
+      const w = document.createElement('div');
+      w.className = 'slots';
+      list.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slot';
+        b.textContent = t;
+        b.onclick = () => {
+          document.querySelectorAll('.slot').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          af.slot.value = t;
+        };
+        w.append(b);
+      });
       slotsEl.append(w);
     });
   };
@@ -125,8 +144,7 @@ if (af) {
     if (btn) { btn.disabled = true; btn.textContent = 'Booking...'; }
 
     const d = Object.fromEntries(new FormData(af));
-    d.subject = 'New appointment: ' + d.name;
-    if (d.email) d.replyto = d.email;
+    d.subject = `[Dr. Rattan Clinic] Appointment Request - ${d.date} (${d.slot})`;
 
     try {
       await sendMail(d);
@@ -158,6 +176,7 @@ const m = document.getElementById('waModal');
 waBtn.onclick = () => m.style.display = 'grid';
 waX.onclick = () => m.style.display = 'none';
 waForm.onsubmit = e => {
-  e.preventDefault(); const f = waForm;
+  e.preventDefault();
+  const f = waForm;
   open('https://wa.me/' + CLINIC.whatsapp + '?text=' + encodeURIComponent(`Appointment request\nName: ${f.n.value}\nGender: ${f.g.value}\nService: ${f.s.value}\nDate: ${f.d.value}\nTime: ${f.t.value}`), '_blank');
 };
