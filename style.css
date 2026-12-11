@@ -68,7 +68,6 @@ nav ul a.active {
     color: var(--primary);
     border-color: var(--primary);
 }
-
 #burger {
     display: none;
     background: none;
@@ -216,6 +215,12 @@ h2.title {
     object-position: center;
     background: linear-gradient(135deg, #bfe3e8, #c9dcf2);
     display: block;
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+/* just added*/
+.row img:hover {
+    transform: scale(1.04);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .2);
 }
 
 .row h3 {
